@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+
+# Dados do vendedor nunca vão para o repositório (LGPD)
+*.db
+*.db-journal
+dados/
+backups/
+relatorios_gerados/
+*.pdf
