@@ -1,0 +1,55 @@
+name: Gerar executável (Windows)
+
+# Roda ao publicar uma versão (git tag vX.Y.Z) ou manualmente, em Actions > Run workflow.
+# Em tag, o SistemaMarta.exe é anexado a uma página de Release para download.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # necessário para criar a Release
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt pyinstaller
+
+      - name: Testes (regras de negócio e PDFs)
+        run: python -m pytest -q --ignore=tests/test_ui.py
+
+      - name: Gerar o .exe
+        env:
+          PYTHONPATH: src
+        run: python -m PyInstaller packaging/marta.spec --noconfirm
+
+      - name: Autoteste do .exe (banco, regras, PDF e Tkinter dentro do executável)
+        shell: pwsh
+        run: |
+          $saida = Join-Path $env:RUNNER_TEMP "verificacao.txt"
+          $p = Start-Process -FilePath "dist\SistemaMarta.exe" -ArgumentList "--verificar", $saida -Wait -PassThru
+          if (Test-Path $saida) { Get-Content $saida } else { Write-Host "O executável não gerou o relatório." }
+          if ($p.ExitCode -ne 0) { throw "Autoteste do executável falhou (código $($p.ExitCode))." }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SistemaMarta-windows
+          path: dist/SistemaMarta.exe
+          if-no-files-found: error
+
+      - name: Publicar na página de Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/SistemaMarta.exe
+          generate_release_notes: true

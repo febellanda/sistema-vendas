@@ -16,7 +16,15 @@ Funciona **100% no computador do vendedor**: sem internet, sem servidor e sem me
 | Gastos | Mercadoria, embalagem, material de escritório, combustível e categorias próprias |
 | Relatórios | Resumo mensal, vendas, gastos, estoque e devedores em PDF A4 |
 
-## Como rodar
+## Instalar no Windows (para quem só quer usar)
+
+1. Abra a página de [Releases](../../releases/latest) e baixe o **`SistemaMarta.exe`**.
+2. Dê dois cliques. Não precisa instalar Python nem mais nada.
+3. Na primeira vez o Windows pode mostrar **"O Windows protegeu o computador"** (SmartScreen). Isso acontece com qualquer programa novo que não tem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**.
+
+Os dados ficam em `C:\Users\<seu nome>\SistemaMarta`. Para desinstalar, apague o `.exe` (e, se quiser apagar os dados, essa pasta).
+
+## Como rodar a partir do código
 
 Precisa de **Python 3.10 ou mais novo** com Tkinter (já vem no Python para Windows e macOS; no Linux: `sudo apt install python3-tk`).
 
@@ -55,6 +63,20 @@ pytest                      # regras de negócio, PDFs e interface (a interface 
                             # em servidor sem tela: xvfb-run pytest)
 ```
 
+### Gerar o .exe
+
+O `.exe` só pode ser gerado num Windows, e isso é feito automaticamente pelo GitHub (`.github/workflows/build-exe.yml`):
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0   # publica uma versão; o .exe aparece em Releases em poucos minutos
+```
+
+Também dá para rodar manualmente em **Actions → Gerar executável (Windows) → Run workflow** e baixar o arquivo gerado em "Artifacts".
+
+O workflow roda os testes, gera o executável com PyInstaller (`packaging/marta.spec`) e depois **executa o próprio `.exe` com `--verificar`**, um autoteste que confere banco, regras, PDF e Tkinter *dentro do executável*. Se algo embutido faltar, o build falha antes de publicar.
+
+Para gerar localmente no Windows: `pip install -r requirements-dev.txt pyinstaller` e depois `set PYTHONPATH=src` seguido de `python -m PyInstaller packaging/marta.spec --noconfirm` (o resultado fica em `dist/`).
+
 ### Organização
 
 ```
@@ -67,6 +89,8 @@ src/marta/
 ├── relatorios/       geração dos PDFs (reportlab)
 └── ui/               telas Tkinter, sem regra de negócio
 tests/                pytest, um arquivo por área
+packaging/            receita do PyInstaller para o .exe
+.github/workflows/    testes a cada envio e geração do .exe
 docs/                 arquitetura, decisões (ADR) e rastreabilidade
 ```
 
@@ -78,5 +102,5 @@ Mais detalhes em [`docs/arquitetura.md`](docs/arquitetura.md), nas decisões em 
 
 - [x] Versão 0.1: MVP desktop local com todos os requisitos Must e Should
 - [ ] Importar planilhas antigas (CSV)
-- [ ] Empacotar como executável (`.exe`) com PyInstaller, para instalar sem Python
+- [x] Empacotar como executável (`.exe`) com PyInstaller, para usar sem instalar Python
 - [ ] Melhoria futura: acesso pelo celular e sincronização entre aparelhos (ver ADR 0001)
