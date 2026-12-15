@@ -1,11 +1,19 @@
 name: Gerar executável (Windows)
 
-# Roda ao publicar uma versão (git tag vX.Y.Z) ou manualmente, em Actions > Run workflow.
-# Em tag, o SistemaMarta.exe é anexado a uma página de Release para download.
+# Dois jeitos de usar:
+#  1. Manual: Actions > Gerar executável (Windows) > Run workflow. Se preencher a "versão"
+#     (ex.: v0.1.0), o GitHub cria a tag e a página de Release com o .exe para download.
+#     Sem versão, só gera o arquivo (fica em "Artifacts" da execução).
+#  2. Automático: ao enviar uma tag (git tag v0.1.0 && git push origin v0.1.0).
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão a publicar em Releases (ex.: v0.1.0). Deixe vazio para só gerar o arquivo."
+        required: false
+        default: ""
 
 permissions:
   contents: write   # necessário para criar a Release
@@ -48,8 +56,11 @@ jobs:
           if-no-files-found: error
 
       - name: Publicar na página de Releases
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.versao != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.versao || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: Sistema Marta ${{ inputs.versao || github.ref_name }}
           files: dist/SistemaMarta.exe
           generate_release_notes: true

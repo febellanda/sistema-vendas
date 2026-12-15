@@ -67,11 +67,11 @@ pytest                      # regras de negócio, PDFs e interface (a interface 
 
 O `.exe` só pode ser gerado num Windows, e isso é feito automaticamente pelo GitHub (`.github/workflows/build-exe.yml`):
 
-```bash
-git tag v0.1.0 && git push origin v0.1.0   # publica uma versão; o .exe aparece em Releases em poucos minutos
-```
+1. Abra a aba **Actions** do repositório e escolha **Gerar executável (Windows)**.
+2. Clique em **Run workflow**, digite a versão (ex.: `v0.1.0`) e confirme.
+3. Em poucos minutos o `SistemaMarta.exe` aparece na página de **Releases**, pronto para baixar.
 
-Também dá para rodar manualmente em **Actions → Gerar executável (Windows) → Run workflow** e baixar o arquivo gerado em "Artifacts".
+Sem preencher a versão, o workflow só gera o arquivo, que fica em "Artifacts" da execução. Também dispara sozinho ao enviar uma tag (`git tag v0.1.0 && git push origin v0.1.0`).
 
 O workflow roda os testes, gera o executável com PyInstaller (`packaging/marta.spec`) e depois **executa o próprio `.exe` com `--verificar`**, um autoteste que confere banco, regras, PDF e Tkinter *dentro do executável*. Se algo embutido faltar, o build falha antes de publicar.
 
