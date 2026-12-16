@@ -1,4 +1,4 @@
-# Sistema Marta
+# Sistema Vendas
 
 Programa de computador para um pequeno revendedor de roupas controlar **clientes, estoque, vendas (inclusive fiado), gastos e lucro do mês**, no lugar das planilhas feitas à mão. Gera relatórios em **PDF** prontos para imprimir e arquivar.
 
