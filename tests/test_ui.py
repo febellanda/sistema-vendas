@@ -41,7 +41,7 @@ def _tela(app, nome):
 
 def test_todas_as_abas_abrem(app):
     assert [t.titulo for t in app.telas] == [
-        "Painel", "Vendas", "Clientes", "Produtos e estoque", "Fiado", "Gastos", "Relatórios",
+        "Painel", "Vendas", "Clientes", "Produtos e estoque", "Cadastrar produto", "Fiado", "Gastos", "Relatórios",
     ]
 
 
@@ -102,3 +102,24 @@ def test_gerar_relatorio_pela_tela(app):
     relatorios._abrir = abertos.append
     relatorios.devedores()
     assert len(abertos) == 1 and abertos[0].exists()
+
+
+def test_cadastrar_produto_pela_aba(app):
+    aba = _tela(app, "Cadastrar produto")
+    aba._grade.preencher({"nome": "Saia midi", "preco_venda": "79,90"})
+    app.ctx.dados_mudaram()  # trocar de aba não pode apagar o que foi digitado
+
+    assert aba.salvar() is True
+    produto = app.ctx.produtos.listar("Saia midi")[0]
+    assert produto.preco_venda_centavos == 7990
+    assert aba._grade.ler_texto("nome") == ""
+
+
+def test_cadastrar_sem_preco_avisa_e_mantem_o_digitado(app):
+    aba = _tela(app, "Cadastrar produto")
+    aba._grade.preencher({"nome": "Saia longa"})
+
+    assert aba.salvar() is False
+    assert any("Preço de venda" in aviso for aviso in app.avisos)
+    assert aba._grade.ler_texto("nome") == "Saia longa"
+    assert app.ctx.produtos.listar("Saia longa") == []

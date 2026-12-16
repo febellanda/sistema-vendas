@@ -8,7 +8,7 @@ Os IDs vêm do documento de requisitos (RF = funcional, RN = regra de negócio, 
 | --- | --- | --- |
 | RF01–RF03 | `services/clientes.py` (`cadastrar`, `atualizar`, `inativar`, `buscar`) | `tests/test_clientes.py` |
 | RF04 | `services/vendas.py` (`listar`, `saldo_cliente`), `ui/tela_clientes.py` (`FichaCliente`) | `tests/test_vendas.py::test_devedores_ordenados_por_saldo` |
-| RF05–RF06 | `services/produtos.py` (`cadastrar`, `atualizar`, `inativar`) | `tests/test_estoque.py` |
+| RF05–RF06 | `services/produtos.py` (`cadastrar`, `atualizar`, `inativar`), `ui/tela_cadastro_produto.py` | `tests/test_estoque.py`, `tests/test_ui.py` |
 | RF07 | `ProdutoService.registrar_entrada` | `test_entrada_atualiza_estoque_e_historico`, `test_entrada_lanca_gasto_de_mercadoria` |
 | RF08 | `VendaService.registrar` (baixa o estoque na mesma transação) | `test_venda_baixa_estoque_e_congela_preco` |
 | RF09 | `VendaService.cancelar` | `test_cancelar_devolve_estoque` |

@@ -9,6 +9,7 @@ from marta import __version__
 from marta.banco import fazer_backup
 from marta.ui.componentes import ESPACO, avisar, configurar_estilo, protegido
 from marta.ui.contexto import Contexto
+from marta.ui.tela_cadastro_produto import TelaCadastroProduto
 from marta.ui.tela_clientes import TelaClientes
 from marta.ui.tela_fiado import TelaFiado
 from marta.ui.tela_gastos import TelaGastos
@@ -17,7 +18,8 @@ from marta.ui.tela_produtos import TelaProdutos
 from marta.ui.tela_relatorios import TelaRelatorios
 from marta.ui.tela_vendas import TelaVendas
 
-TELAS = (TelaPainel, TelaVendas, TelaClientes, TelaProdutos, TelaFiado, TelaGastos, TelaRelatorios)
+TELAS = (TelaPainel, TelaVendas, TelaClientes, TelaProdutos, TelaCadastroProduto, TelaFiado, TelaGastos,
+         TelaRelatorios)
 
 
 class Aplicacao(tk.Tk):

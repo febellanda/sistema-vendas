@@ -37,6 +37,12 @@ def campos_produto(p=None) -> list[Campo]:
     ]
 
 
+def cadastrar_produto(ctx, v: dict) -> int:
+    """Cadastra a partir dos valores lidos dos campos de `campos_produto`."""
+    return ctx.produtos.cadastrar(v["nome"], v["preco_venda"], v["preco_custo"], v["categoria"],
+                                  v["tamanho"], v["cor"], v["estoque_minimo"])
+
+
 class TelaProdutos(Tela):
     titulo = "Produtos e estoque"
 
@@ -95,11 +101,7 @@ class TelaProdutos(Tela):
             self.ctx.dados_mudaram()
 
     def novo(self) -> None:
-        def salvar(v):
-            return self.ctx.produtos.cadastrar(v["nome"], v["preco_venda"], v["preco_custo"], v["categoria"],
-                                               v["tamanho"], v["cor"], v["estoque_minimo"])
-
-        self._abrir("Novo produto", campos_produto(), salvar)
+        self._abrir("Novo produto", campos_produto(), lambda v: cadastrar_produto(self.ctx, v))
 
     @protegido
     def editar(self) -> None:

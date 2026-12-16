@@ -261,73 +261,68 @@ class Campo:
     dica: str = ""
 
 
-class Formulario(tk.Toplevel):
-    """Janela modal de cadastro. `ao_salvar` recebe os valores já convertidos.
+class GradeCampos(ttk.Frame):
+    """Campos de cadastro em grade, usados em janelas (Formulario) e dentro de abas."""
 
-    Se `ao_salvar` lançar ErroSistema, a mensagem aparece e a janela continua aberta.
-    """
-
-    def __init__(self, pai: tk.Misc, titulo: str, campos: Sequence[Campo],
-                 ao_salvar: Callable[[dict[str, Any]], Any], texto_botao: str = "Salvar") -> None:
+    def __init__(self, pai: tk.Misc, campos: Sequence[Campo]) -> None:
         super().__init__(pai)
-        self.title(titulo)
-        self.configure(background=COR_FUNDO)
-        self.resizable(False, False)
-        self.transient(pai.winfo_toplevel())
         self._campos = list(campos)
-        self._ao_salvar = ao_salvar
         self._widgets: dict[str, Any] = {}
-        self.resultado: Any = None
-
-        corpo = ttk.Frame(self, padding=2 * ESPACO)
-        corpo.pack(fill="both", expand=True)
         for linha, campo in enumerate(self._campos):
             rotulo = campo.rotulo + (" *" if campo.obrigatorio else "")
             if campo.tipo != "marcar":
-                ttk.Label(corpo, text=rotulo).grid(row=linha, column=0, sticky="w", pady=ESPACO // 2,
-                                                   padx=(0, ESPACO))
-            widget = self._criar_widget(corpo, campo)
+                ttk.Label(self, text=rotulo).grid(row=linha, column=0, sticky="w", pady=ESPACO // 2,
+                                                  padx=(0, ESPACO))
+            widget = self._criar_widget(campo)
             widget.grid(row=linha, column=1, sticky="we", pady=ESPACO // 2)
             if campo.dica:
-                ttk.Label(corpo, text=campo.dica, style="Suave.TLabel").grid(row=linha, column=2, sticky="w",
-                                                                              padx=(ESPACO, 0))
+                ttk.Label(self, text=campo.dica, style="Suave.TLabel").grid(row=linha, column=2, sticky="w",
+                                                                            padx=(ESPACO, 0))
             self._widgets[campo.chave] = widget
-        corpo.columnconfigure(1, weight=1)
+        self.columnconfigure(1, weight=1)
 
-        botoes = ttk.Frame(self, padding=(2 * ESPACO, 0, 2 * ESPACO, 2 * ESPACO))
-        botoes.pack(fill="x")
-        ttk.Button(botoes, text="Cancelar", command=self.destroy).pack(side="right")
-        ttk.Button(botoes, text=texto_botao, style="Primario.TButton", command=self._salvar).pack(
-            side="right", padx=(0, ESPACO))
-        self.bind("<Return>", lambda _e: self._salvar())
-        self.bind("<Escape>", lambda _e: self.destroy())
-
+    def focar_primeiro(self) -> None:
         primeiro = next(iter(self._widgets.values()), None)
         if primeiro is not None:
             primeiro.focus_set()
-        self.grab_set()
-        _centralizar(self, pai)
 
-    def _criar_widget(self, corpo: ttk.Frame, campo: Campo) -> Any:
+    def ao_apertar_enter(self, acao: Callable[[], Any]) -> None:
+        for widget in self._widgets.values():
+            widget.bind("<Return>", lambda _e: acao())
+
+    def preencher(self, valores: dict[str, str]) -> None:
+        """Escreve texto em campos de entrada (texto, dinheiro e inteiro)."""
+        for chave, texto in valores.items():
+            self._widgets[chave].delete(0, "end")
+            self._widgets[chave].insert(0, texto)
+
+    def ler_texto(self, chave: str) -> str:
+        return self._widgets[chave].get()
+
+    def limpar(self) -> None:
+        """Esvazia os campos de entrada (texto, dinheiro e inteiro)."""
+        self.preencher({c.chave: "" for c in self._campos if c.tipo in ("texto", "dinheiro", "inteiro")})
+
+    def _criar_widget(self, campo: Campo) -> Any:
         if campo.tipo == "data":
-            return CampoData(corpo, campo.valor)
+            return CampoData(self, campo.valor)
         if campo.tipo == "escolha":
-            combo = ComboBusca(corpo, campo.opcoes, largura=32)
+            combo = ComboBusca(self, campo.opcoes, largura=32)
             if campo.valor is not None:
                 combo.selecionar_id(campo.valor)
             return combo
         if campo.tipo == "marcar":
             variavel = tk.BooleanVar(value=bool(campo.valor))
-            caixa = ttk.Checkbutton(corpo, text=campo.rotulo, variable=variavel)
+            caixa = ttk.Checkbutton(self, text=campo.rotulo, variable=variavel)
             caixa.variavel = variavel  # type: ignore[attr-defined]
             return caixa
-        entrada = ttk.Entry(corpo, width=34)
+        entrada = ttk.Entry(self, width=34)
         if campo.valor not in (None, ""):
             texto = formatar_reais_campo(campo.valor) if campo.tipo == "dinheiro" else str(campo.valor)
             entrada.insert(0, texto)
         return entrada
 
-    def _ler(self) -> dict[str, Any]:
+    def ler(self) -> dict[str, Any]:
         valores: dict[str, Any] = {}
         for campo in self._campos:
             widget = self._widgets[campo.chave]
@@ -360,9 +355,42 @@ class Formulario(tk.Toplevel):
                 valores[campo.chave] = texto
         return valores
 
+
+class Formulario(tk.Toplevel):
+    """Janela modal de cadastro. `ao_salvar` recebe os valores já convertidos.
+
+    Se `ao_salvar` lançar ErroSistema, a mensagem aparece e a janela continua aberta.
+    """
+
+    def __init__(self, pai: tk.Misc, titulo: str, campos: Sequence[Campo],
+                 ao_salvar: Callable[[dict[str, Any]], Any], texto_botao: str = "Salvar") -> None:
+        super().__init__(pai)
+        self.title(titulo)
+        self.configure(background=COR_FUNDO)
+        self.resizable(False, False)
+        self.transient(pai.winfo_toplevel())
+        self._ao_salvar = ao_salvar
+        self.resultado: Any = None
+
+        self._grade = GradeCampos(self, campos)
+        self._grade.configure(padding=2 * ESPACO)
+        self._grade.pack(fill="both", expand=True)
+
+        botoes = ttk.Frame(self, padding=(2 * ESPACO, 0, 2 * ESPACO, 2 * ESPACO))
+        botoes.pack(fill="x")
+        ttk.Button(botoes, text="Cancelar", command=self.destroy).pack(side="right")
+        ttk.Button(botoes, text=texto_botao, style="Primario.TButton", command=self._salvar).pack(
+            side="right", padx=(0, ESPACO))
+        self.bind("<Return>", lambda _e: self._salvar())
+        self.bind("<Escape>", lambda _e: self.destroy())
+
+        self._grade.focar_primeiro()
+        self.grab_set()
+        _centralizar(self, pai)
+
     def _salvar(self) -> None:
         try:
-            self.resultado = self._ao_salvar(self._ler())
+            self.resultado = self._ao_salvar(self._grade.ler())
         except ErroSistema as erro:
             messagebox.showwarning("Atenção", str(erro), parent=self)
             return

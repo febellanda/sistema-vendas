@@ -11,6 +11,7 @@ Funciona **100% no computador do vendedor**: sem internet, sem servidor e sem me
 | Painel | Receita, gastos e lucro do mês; fiado a receber; produtos para repor |
 | Vendas | Pedido com vários produtos, desconto, à vista ou fiado; cancelamento devolve o estoque |
 | Clientes | Nome, telefone, endereço e tamanhos de roupa; ficha com histórico e saldo devedor |
+| Cadastrar produto | Formulário direto na aba para cadastrar produtos em sequência |
 | Produtos e estoque | Cadastro, entrada de compra, ajuste com motivo, histórico de movimentações |
 | Fiado | Quem está devendo, pagamentos parciais ou totais |
 | Gastos | Mercadoria, embalagem, material de escritório, combustível e categorias próprias |
