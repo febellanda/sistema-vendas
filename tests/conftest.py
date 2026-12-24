@@ -1,7 +1,7 @@
 import pytest
 
-from marta.banco import conectar
-from marta.services import ClienteService, GastoService, ProdutoService, RelatorioService, VendaService
+from sistema_vendas.banco import conectar
+from sistema_vendas.services import ClienteService, GastoService, ProdutoService, RelatorioService, VendaService
 
 
 @pytest.fixture

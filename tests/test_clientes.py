@@ -1,7 +1,7 @@
 import pytest
 
-from marta.erros import NaoEncontradoError, RegraNegocioError, ValidacaoError
-from marta.services import ItemPedido
+from sistema_vendas.erros import NaoEncontradoError, RegraNegocioError, ValidacaoError
+from sistema_vendas.services import ItemPedido
 
 
 def test_cadastrar_e_buscar_por_nome_ou_telefone(clientes):

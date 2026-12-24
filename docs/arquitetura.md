@@ -32,7 +32,7 @@
 
 `clientes` 1—N `vendas` 1—N `itens_venda` N—1 `produtos` 1—N `movimentos_estoque`;
 `vendas` 1—N `pagamentos`; `categorias_gasto` 1—N `gastos`.
-O esquema completo, com restrições, está em [`src/marta/schema.sql`](../src/marta/schema.sql).
+O esquema completo, com restrições, está em [`src/sistema_vendas/schema.sql`](../src/sistema_vendas/schema.sql).
 
 ## Fluxo de uma venda
 

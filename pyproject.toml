@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sistema-marta"
+name = "sistema-vendas"
 version = "0.1.0"
 description = "Controle de clientes, estoque, vendas (inclusive fiado), gastos e lucro mensal para pequenos revendedores."
 readme = "README.md"
@@ -16,13 +16,13 @@ dependencies = ["reportlab>=4.0"]
 dev = ["pytest>=8.0"]
 
 [project.scripts]
-sistema-marta = "marta.__main__:main"
+sistema-vendas = "sistema_vendas.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-marta = ["schema.sql"]
+sistema_vendas = ["schema.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

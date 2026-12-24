@@ -1,8 +1,8 @@
 import pytest
 
-from marta.banco import conectar, fazer_backup
-from marta.erros import RegraNegocioError, ValidacaoError
-from marta.services import ItemPedido
+from sistema_vendas.banco import conectar, fazer_backup
+from sistema_vendas.erros import RegraNegocioError, ValidacaoError
+from sistema_vendas.services import ItemPedido
 
 
 def test_categorias_padrao(gastos):
@@ -59,10 +59,10 @@ def test_lucro_do_mes(relatorios, vendas, gastos, produtos, ana):
 
 
 def test_backup_mantem_as_mais_recentes(tmp_path):
-    con = conectar(tmp_path / "marta.db")
+    con = conectar(tmp_path / "vendas.db")
     for _ in range(5):
         fazer_backup(con, tmp_path / "backups", manter=3)
-    copias = list((tmp_path / "backups").glob("marta-*.db"))
+    copias = list((tmp_path / "backups").glob("vendas-*.db"))
     assert len(copias) == 3
     copia = conectar(copias[0])
     assert copia.execute("SELECT COUNT(*) FROM categorias_gasto").fetchone()[0] == 5

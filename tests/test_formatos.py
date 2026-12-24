@@ -1,7 +1,7 @@
 import pytest
 
-from marta.erros import ValidacaoError
-from marta.formatos import (
+from sistema_vendas.erros import ValidacaoError
+from sistema_vendas.formatos import (
     data_br_para_iso,
     formatar_reais,
     iso_para_data_br,
@@ -17,6 +17,9 @@ from marta.formatos import (
         ("1234,56", 123456),
         ("12,5", 1250),
         ("12.50", 1250),
+        ("1.500", 150000),
+        ("R$ 12.500", 1250000),
+        ("0.500", 50),
         ("100", 10000),
         ("1.000.000", 100000000),
         ("0,01", 1),

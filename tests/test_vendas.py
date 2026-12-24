@@ -1,7 +1,7 @@
 import pytest
 
-from marta.erros import EstoqueInsuficienteError, RegraNegocioError, ValidacaoError
-from marta.services import ItemPedido
+from sistema_vendas.erros import EstoqueInsuficienteError, RegraNegocioError, ValidacaoError
+from sistema_vendas.services import ItemPedido
 
 
 def test_venda_baixa_estoque_e_congela_preco(vendas, produtos, ana, blusa, calca):

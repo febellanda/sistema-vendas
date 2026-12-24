@@ -39,20 +39,20 @@ jobs:
       - name: Gerar o .exe
         env:
           PYTHONPATH: src
-        run: python -m PyInstaller packaging/marta.spec --noconfirm
+        run: python -m PyInstaller packaging/sistema_vendas.spec --noconfirm
 
       - name: Autoteste do .exe (banco, regras, PDF e Tkinter dentro do executável)
         shell: pwsh
         run: |
           $saida = Join-Path $env:RUNNER_TEMP "verificacao.txt"
-          $p = Start-Process -FilePath "dist\SistemaMarta.exe" -ArgumentList "--verificar", $saida -Wait -PassThru
+          $p = Start-Process -FilePath "dist\SistemaVendas.exe" -ArgumentList "--verificar", $saida -Wait -PassThru
           if (Test-Path $saida) { Get-Content $saida } else { Write-Host "O executável não gerou o relatório." }
           if ($p.ExitCode -ne 0) { throw "Autoteste do executável falhou (código $($p.ExitCode))." }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SistemaMarta-windows
-          path: dist/SistemaMarta.exe
+          name: SistemaVendas-windows
+          path: dist/SistemaVendas.exe
           if-no-files-found: error
 
       - name: Publicar na página de Releases
@@ -61,6 +61,6 @@ jobs:
         with:
           tag_name: ${{ inputs.versao || github.ref_name }}
           target_commitish: ${{ github.sha }}
-          name: Sistema Marta ${{ inputs.versao || github.ref_name }}
-          files: dist/SistemaMarta.exe
+          name: Sistema Vendas ${{ inputs.versao || github.ref_name }}
+          files: dist/SistemaVendas.exe
           generate_release_notes: true

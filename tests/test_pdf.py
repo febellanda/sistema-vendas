@@ -2,8 +2,8 @@ from datetime import date
 
 import pytest
 
-from marta.exemplo import popular
-from marta.relatorios import pdf_devedores, pdf_estoque, pdf_gastos, pdf_resumo_mensal, pdf_vendas
+from sistema_vendas.exemplo import popular
+from sistema_vendas.relatorios import pdf_devedores, pdf_estoque, pdf_gastos, pdf_resumo_mensal, pdf_vendas
 
 
 @pytest.fixture
