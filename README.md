@@ -19,11 +19,11 @@ Funciona **100% no computador do vendedor**: sem internet, sem servidor e sem me
 
 ## Instalar no Windows (para quem só quer usar)
 
-1. Abra a página de [Releases](../../releases/latest) e baixe o **`SistemaMarta.exe`**.
+1. Abra a página de [Releases](../../releases/latest) e baixe o **`SistemaVendas.exe`**.
 2. Dê dois cliques. Não precisa instalar Python nem mais nada.
 3. Na primeira vez o Windows pode mostrar **"O Windows protegeu o computador"** (SmartScreen). Isso acontece com qualquer programa novo que não tem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**.
 
-Os dados ficam em `C:\Users\<seu nome>\SistemaMarta`. Para desinstalar, apague o `.exe` (e, se quiser apagar os dados, essa pasta).
+Os dados ficam em `C:\Users\<seu nome>\SistemaVendas` (quem usava a versão anterior continua na pasta `SistemaMarta`). Para desinstalar, apague o `.exe` (e, se quiser apagar os dados, essa pasta).
 
 ## Como rodar a partir do código
 
@@ -33,28 +33,28 @@ Precisa de **Python 3.10 ou mais novo** com Tkinter (já vem no Python para Wind
 python -m venv .venv
 # Windows: .venv\Scripts\activate      Linux/macOS: source .venv/bin/activate
 pip install -e .
-python -m marta            # ou simplesmente: sistema-marta
+python -m sistema_vendas            # ou simplesmente: sistema-vendas
 ```
 
 Para experimentar com dados fictícios sem mexer nos dados reais:
 
 ```bash
-MARTA_PASTA_DADOS=./demo python -m marta.exemplo ./demo/marta.db   # cria o banco de exemplo
-MARTA_PASTA_DADOS=./demo python -m marta                           # abre o programa nele
+SISTEMA_VENDAS_PASTA_DADOS=./demo python -m sistema_vendas.exemplo ./demo/vendas.db   # cria o banco de exemplo
+SISTEMA_VENDAS_PASTA_DADOS=./demo python -m sistema_vendas                           # abre o programa nele
 ```
 
 ### Onde ficam os dados
 
-Em `~/SistemaMarta` (no Windows: `C:\Users\<nome>\SistemaMarta`), ou na pasta indicada pela variável `MARTA_PASTA_DADOS`:
+Em `~/SistemaVendas` (no Windows: `C:\Users\<nome>\SistemaVendas`), ou na pasta indicada pela variável `SISTEMA_VENDAS_PASTA_DADOS`:
 
 ```
-SistemaMarta/
-├── marta.db         o banco de dados (todas as informações)
+SistemaVendas/
+├── vendas.db         o banco de dados (todas as informações)
 ├── backups/         cópia automática a cada abertura (guarda as 30 mais recentes)
 └── relatorios/      os PDFs gerados
 ```
 
-**Backup:** o programa copia o banco toda vez que abre, mas essas cópias estão no mesmo computador. Copie a pasta `SistemaMarta` de vez em quando para um pendrive ou para a nuvem.
+**Backup:** o programa copia o banco toda vez que abre, mas essas cópias estão no mesmo computador. Copie a pasta `SistemaVendas` de vez em quando para um pendrive ou para a nuvem.
 
 ## Desenvolvimento
 
@@ -70,18 +70,18 @@ O `.exe` só pode ser gerado num Windows, e isso é feito automaticamente pelo G
 
 1. Abra a aba **Actions** do repositório e escolha **Gerar executável (Windows)**.
 2. Clique em **Run workflow**, digite a versão (ex.: `v0.1.0`) e confirme.
-3. Em poucos minutos o `SistemaMarta.exe` aparece na página de **Releases**, pronto para baixar.
+3. Em poucos minutos o `SistemaVendas.exe` aparece na página de **Releases**, pronto para baixar.
 
 Sem preencher a versão, o workflow só gera o arquivo, que fica em "Artifacts" da execução. Também dispara sozinho ao enviar uma tag (`git tag v0.1.0 && git push origin v0.1.0`).
 
-O workflow roda os testes, gera o executável com PyInstaller (`packaging/marta.spec`) e depois **executa o próprio `.exe` com `--verificar`**, um autoteste que confere banco, regras, PDF e Tkinter *dentro do executável*. Se algo embutido faltar, o build falha antes de publicar.
+O workflow roda os testes, gera o executável com PyInstaller (`packaging/sistema_vendas.spec`) e depois **executa o próprio `.exe` com `--verificar`**, um autoteste que confere banco, regras, PDF e Tkinter *dentro do executável*. Se algo embutido faltar, o build falha antes de publicar.
 
-Para gerar localmente no Windows: `pip install -r requirements-dev.txt pyinstaller` e depois `set PYTHONPATH=src` seguido de `python -m PyInstaller packaging/marta.spec --noconfirm` (o resultado fica em `dist/`).
+Para gerar localmente no Windows: `pip install -r requirements-dev.txt pyinstaller` e depois `set PYTHONPATH=src` seguido de `python -m PyInstaller packaging/sistema_vendas.spec --noconfirm` (o resultado fica em `dist/`).
 
 ### Organização
 
 ```
-src/marta/
+src/sistema_vendas/
 ├── schema.sql        tabelas, restrições e a view de totais das vendas
 ├── banco.py          conexão, transações atômicas, backup
 ├── formatos.py       reais ↔ centavos, datas dd/mm/aaaa ↔ ISO

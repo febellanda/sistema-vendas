@@ -1,7 +1,7 @@
 import pytest
 
-from marta.erros import ValidacaoError
-from marta.formatos import (
+from sistema_vendas.erros import ValidacaoError
+from sistema_vendas.formatos import (
     data_br_para_iso,
     formatar_reais,
     iso_para_data_br,

@@ -6,8 +6,8 @@ from tkinter import messagebox
 
 import pytest
 
-from marta.config import Configuracao
-from marta.exemplo import popular
+from sistema_vendas.config import Configuracao
+from sistema_vendas.exemplo import popular
 
 HOJE = date(2026, 12, 24)  # data fixa: os testes não podem depender do dia em que rodam
 
@@ -20,8 +20,8 @@ def app(con, tmp_path, monkeypatch, request):
     except tk.TclError:
         pytest.skip("sem tela disponível para o Tkinter")
 
-    from marta.ui.app import Aplicacao
-    from marta.ui.contexto import Contexto
+    from sistema_vendas.ui.app import Aplicacao
+    from sistema_vendas.ui.contexto import Contexto
 
     avisos = []
     monkeypatch.setattr(messagebox, "showwarning", lambda t, m, **k: avisos.append(m))
@@ -50,7 +50,7 @@ def test_todas_as_abas_abrem(app):
 
 def test_nova_venda_pela_tela_baixa_estoque(app):
     """HU03 ponta a ponta: escolher cliente e produto, confirmar, estoque baixa."""
-    from marta.ui.tela_vendas import NovaVenda
+    from sistema_vendas.ui.tela_vendas import NovaVenda
 
     ctx = app.ctx
     cliente = ctx.clientes.buscar("Elaine")[0]
@@ -70,7 +70,7 @@ def test_nova_venda_pela_tela_baixa_estoque(app):
 
 
 def test_nova_venda_sem_cliente_mostra_aviso(app):
-    from marta.ui.tela_vendas import NovaVenda
+    from sistema_vendas.ui.tela_vendas import NovaVenda
 
     janela = NovaVenda(app, app.ctx)
     janela._confirmar()
@@ -80,7 +80,7 @@ def test_nova_venda_sem_cliente_mostra_aviso(app):
 
 
 def test_nao_deixa_adicionar_mais_que_o_estoque(app):
-    from marta.ui.tela_vendas import NovaVenda
+    from sistema_vendas.ui.tela_vendas import NovaVenda
 
     ctx = app.ctx
     produto = ctx.produtos.listar("Vestido")[0]

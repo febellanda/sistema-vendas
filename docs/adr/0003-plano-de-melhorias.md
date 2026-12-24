@@ -153,3 +153,11 @@ Opção descartada por ora: separar `produto` e `variante` em tabelas diferentes
 5. [ ] 1.4 CI com `ruff`, cobertura e Windows
 6. [ ] ADR 0004 (lucro) e migração 0002, conforme a resposta do vendedor
 7. [ ] Fase 3, na ordem da tabela
+
+## Decisões registradas em 24/12/2026
+
+- **Nome (F9):** Sistema Vendas. Quem já tem dados em `~/SistemaMarta` continua usando essa pasta. O pacote passou de `src/marta` para `src/sistema_vendas`; os caminhos citados acima são os anteriores.
+- **Lucro (F3):** o vendedor quer ver as duas medidas, o lucro das peças vendidas (custo da mercadoria) e o dinheiro que sobrou (caixa).
+- **Fiado (F3):** conta no mês do recebimento.
+- **A definir no ADR 0004:** como repartir o custo das peças quando o fiado é pago em parcelas.
+- **Ainda sem resposta:** se o vendedor já lançou dados reais.

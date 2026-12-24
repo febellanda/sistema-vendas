@@ -9,7 +9,7 @@ O sistema soma vendas, descontos, pagamentos parciais e gastos para calcular luc
 
 ## Decisão
 
-Todo valor monetário é guardado e calculado como **inteiro em centavos** (`INTEGER` no SQLite, `int` no Python). A conversão de/para reais acontece apenas nas bordas, em `marta/formatos.py`:
+Todo valor monetário é guardado e calculado como **inteiro em centavos** (`INTEGER` no SQLite, `int` no Python). A conversão de/para reais acontece apenas nas bordas, em `sistema_vendas/formatos.py`:
 
 - entrada: `reais_para_centavos("R$ 1.234,56")` usa `Decimal` com arredondamento `ROUND_HALF_UP`;
 - saída: `formatar_reais(123456)` devolve `"R$ 1.234,56"`.

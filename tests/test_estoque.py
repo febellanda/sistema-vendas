@@ -1,6 +1,6 @@
 import pytest
 
-from marta.erros import EstoqueInsuficienteError, ValidacaoError
+from sistema_vendas.erros import EstoqueInsuficienteError, ValidacaoError
 
 
 def test_entrada_atualiza_estoque_e_historico(produtos):

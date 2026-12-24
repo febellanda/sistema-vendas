@@ -1,5 +1,5 @@
-from marta import __version__
-from marta.__main__ import main, verificar
+from sistema_vendas import __version__
+from sistema_vendas.__main__ import main, verificar
 
 
 def test_autoverificacao_passa():

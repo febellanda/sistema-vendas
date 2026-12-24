@@ -5,7 +5,7 @@ O PyInstaller precisa de um arquivo .py para começar; este só chama o main() d
 
 import sys
 
-from marta.__main__ import main
+from sistema_vendas.__main__ import main
 
 if __name__ == "__main__":
     sys.exit(main())
