@@ -1,6 +1,7 @@
 """Testes de fumaça da interface. São pulados se o computador não tiver tela (use xvfb-run)."""
 
 import tkinter as tk
+from datetime import date
 from tkinter import messagebox
 
 import pytest
@@ -8,9 +9,11 @@ import pytest
 from marta.config import Configuracao
 from marta.exemplo import popular
 
+HOJE = date(2026, 12, 24)  # data fixa: os testes não podem depender do dia em que rodam
+
 
 @pytest.fixture
-def app(con, tmp_path, monkeypatch):
+def app(con, tmp_path, monkeypatch, request):
     try:
         probe = tk.Tk()
         probe.destroy()
@@ -27,7 +30,7 @@ def app(con, tmp_path, monkeypatch):
 
     config = Configuracao(tmp_path / "dados")
     config.criar_pastas()
-    popular(con)
+    popular(con, hoje=getattr(request, "param", HOJE))
     aplicacao = Aplicacao(Contexto(con, config))
     aplicacao.avisos = avisos
     aplicacao.update()
@@ -90,10 +93,21 @@ def test_nao_deixa_adicionar_mais_que_o_estoque(app):
     janela.destroy()
 
 
-def test_painel_mostra_lucro(app):
+@pytest.mark.parametrize(
+    "app, mes, lucro",
+    [
+        (date(2026, 12, 16), date(2026, 12, 1), "R$ 764,40"),  # compras de exemplo em novembro
+        (HOJE, date(2026, 12, 1), "-R$ 1.139,50"),  # compras em dezembro: lucro negativo
+        (date(2027, 1, 3), date(2027, 1, 1), "R$ 179,80"),  # virada de ano
+    ],
+    indirect=["app"],
+)
+def test_painel_mostra_lucro(app, mes, lucro):
     painel = _tela(app, "Painel")
+    painel._mes._mes.current(mes.month - 1)
+    painel._mes._ano.set(mes.year)
     painel.atualizar()
-    assert painel._lucro._valor.cget("text").startswith("R$")
+    assert painel._lucro._valor.cget("text") == lucro
 
 
 def test_gerar_relatorio_pela_tela(app):
