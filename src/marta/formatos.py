@@ -6,10 +6,14 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from marta.erros import ValidacaoError
+
+# "1.500" ou "1.234.567": pontos separando grupos de três dígitos são de milhar.
+_SO_MILHAR = re.compile(r"-?[1-9]\d{0,2}(\.\d{3})+")
 
 
 def reais_para_centavos(texto: str | int | float | Decimal) -> int:
@@ -17,6 +21,7 @@ def reais_para_centavos(texto: str | int | float | Decimal) -> int:
 
     Aceita "R$ 1.234,56", "1234,56", "12,5", "12.50" e "100".
     Regra: se houver vírgula, ela é o separador decimal e os pontos são de milhar.
+    Sem vírgula, "1.500" é mil e quinhentos; "12.50" continua sendo doze e cinquenta.
     """
     if isinstance(texto, bool):
         raise ValidacaoError("Valor inválido.")
@@ -30,7 +35,7 @@ def reais_para_centavos(texto: str | int | float | Decimal) -> int:
             raise ValidacaoError("Informe um valor.")
         if "," in limpo:
             limpo = limpo.replace(".", "").replace(",", ".")
-        elif limpo.count(".") > 1:
+        elif _SO_MILHAR.fullmatch(limpo) or limpo.count(".") > 1:
             limpo = limpo.replace(".", "")
         try:
             valor = Decimal(limpo)
