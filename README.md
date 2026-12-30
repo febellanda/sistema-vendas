@@ -82,7 +82,7 @@ Para gerar localmente no Windows: `pip install -r requirements-dev.txt pyinstall
 
 ```
 src/sistema_vendas/
-├── schema.sql        tabelas, restrições e a view de totais das vendas
+├── migracoes/         scripts SQL numerados: tabelas, restrições e view de totais
 ├── banco.py          conexão, transações atômicas, backup
 ├── formatos.py       reais ↔ centavos, datas dd/mm/aaaa ↔ ISO
 ├── erros.py          exceções de domínio, com mensagens para o vendedor
