@@ -24,6 +24,14 @@ class Configuracao:
     def pasta_relatorios(self) -> Path:
         return self.pasta_dados / "relatorios"
 
+    @property
+    def pasta_logs(self) -> Path:
+        return self.pasta_dados / "logs"
+
+    @property
+    def arquivo_trava(self) -> Path:
+        return self.pasta_dados / "programa.lock"
+
     def criar_pastas(self) -> None:
         for pasta in (self.pasta_dados, self.pasta_backups, self.pasta_relatorios):
             pasta.mkdir(parents=True, exist_ok=True)

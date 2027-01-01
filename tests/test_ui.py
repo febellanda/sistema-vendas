@@ -137,3 +137,17 @@ def test_cadastrar_sem_preco_avisa_e_mantem_o_digitado(app):
     assert any("Preço de venda" in aviso for aviso in app.avisos)
     assert aba._grade.ler_texto("nome") == "Saia longa"
     assert app.ctx.produtos.listar("Saia longa") == []
+
+
+def test_erro_inesperado_na_tela_avisa_e_grava_no_log(app, monkeypatch, caplog):
+    erros = []
+    monkeypatch.setattr(messagebox, "showerror", lambda t, m, **k: erros.append(m))
+
+    def falhar():
+        raise PermissionError("sem acesso")
+
+    app.after(0, falhar)
+    app.update()
+
+    assert "Algo deu errado" in erros[0]
+    assert "sem acesso" in caplog.text

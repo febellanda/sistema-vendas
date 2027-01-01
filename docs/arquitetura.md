@@ -28,6 +28,12 @@
 | Nada some do histórico | Clientes e produtos são inativados (`ativo = 0`); vendas são canceladas (`status`) | RN04, RN11 |
 | Todo movimento de estoque deixa rastro | `movimentos_estoque` com tipo, quantidade, origem e venda | RN12 |
 
+## Erros e uso simultâneo
+
+- `ErroSistema` é erro esperado: vira aviso com texto claro.
+- Qualquer outro erro vai para `logs/sistema.log` e o vendedor vê "Algo deu errado".
+- Só uma janela por pasta de dados (`instancia.py`). A versão 0.1.0 não usa essa trava, então feche-a antes de abrir a nova.
+
 ## Modelo de dados
 
 `clientes` 1—N `vendas` 1—N `itens_venda` N—1 `produtos` 1—N `movimentos_estoque`;
