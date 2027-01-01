@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 from sistema_vendas import __version__
 from sistema_vendas.banco import fazer_backup
+from sistema_vendas.registro import log
 from sistema_vendas.ui.componentes import ESPACO, avisar, configurar_estilo, protegido
 from sistema_vendas.ui.contexto import Contexto
 from sistema_vendas.ui.tela_cadastro_produto import TelaCadastroProduto
@@ -44,6 +45,16 @@ class Aplicacao(tk.Tk):
             abas.add(tela, text=classe.titulo)
             self.telas.append(tela)
         abas.bind("<<NotebookTabChanged>>", lambda _e: ctx.dados_mudaram())
+
+    def report_callback_exception(self, tipo, erro, rastro) -> None:
+        """O Tkinter chama isto quando um botão ou evento levanta um erro não previsto."""
+        log.error("Erro na interface", exc_info=(tipo, erro, rastro))
+        messagebox.showerror(
+            "Sistema Vendas",
+            f"Algo deu errado e a ação pode não ter sido concluída.\n"
+            f"O detalhe foi salvo em:\n{self.ctx.config.pasta_logs}",
+            parent=self,
+        )
 
     @protegido
     def backup(self) -> None:

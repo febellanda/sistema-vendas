@@ -14,9 +14,10 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from sistema_vendas import __version__, config
+from sistema_vendas import __version__, config, registro
 from sistema_vendas.banco import conectar, fazer_backup
 from sistema_vendas.erros import ErroSistema
+from sistema_vendas.instancia import JaAbertoError, instancia_unica
 
 
 def verificar() -> tuple[bool, list[str]]:
@@ -112,28 +113,58 @@ def main(argumentos: list[str] | None = None) -> int:
     if argumentos[:1] == ["--verificar"]:
         return _executar_verificacao(argumentos[1:])
 
+    configuracao = config.carregar()
+    try:
+        configuracao.criar_pastas()
+        destino_log = registro.iniciar(configuracao.pasta_logs)
+    except OSError as erro:
+        _avisar("showerror", f"Não foi possível usar a pasta de dados:\n{erro}")
+        return 1
+
+    try:
+        with instancia_unica(configuracao.arquivo_trava):
+            _abrir(configuracao)
+        return 0
+    except JaAbertoError as erro:
+        _avisar("showwarning", str(erro))
+    except ErroSistema as erro:
+        registro.log.error("Não foi possível abrir: %s", erro)
+        _avisar("showerror", str(erro))
+    except Exception:  # noqa: BLE001 - sem isto o .exe fecharia sem dizer nada
+        registro.log.exception("Falha inesperada")
+        _avisar("showerror", f"Algo deu errado. O detalhe foi salvo em:\n{configuracao.pasta_logs}")
+    finally:
+        registro.encerrar(destino_log)
+    return 1
+
+
+def _avisar(tipo: str, mensagem: str) -> None:
+    """Mostra um aviso quando a janela principal não está aberta."""
+    import tkinter
     from tkinter import messagebox
 
-    configuracao = config.carregar()
-    configuracao.criar_pastas()
-    try:
-        con = conectar(configuracao.arquivo_banco)
-    except (ErroSistema, sqlite3.Error, OSError) as erro:
-        messagebox.showerror("Sistema Vendas", f"Não foi possível abrir os dados:\n{erro}")
-        return 1
-    try:
-        fazer_backup(con, configuracao.pasta_backups)  # RNF05: cópia a cada abertura
-    except OSError as erro:
-        messagebox.showwarning("Backup", f"Não foi possível fazer a cópia de segurança:\n{erro}")
+    raiz = tkinter.Tk()
+    raiz.withdraw()
+    getattr(messagebox, tipo)("Sistema Vendas", mensagem, parent=raiz)
+    raiz.destroy()
 
-    from sistema_vendas.ui.app import Aplicacao
-    from sistema_vendas.ui.contexto import Contexto
 
+def _abrir(configuracao: config.Configuracao) -> None:
+    registro.log.info("Abrindo a versão %s", __version__)
+    con = conectar(configuracao.arquivo_banco)
     try:
+        try:
+            fazer_backup(con, configuracao.pasta_backups)  # RNF05: cópia a cada abertura
+        except (OSError, sqlite3.Error) as erro:
+            registro.log.exception("Falha na cópia de segurança")
+            _avisar("showwarning", f"Não foi possível fazer a cópia de segurança:\n{erro}")
+
+        from sistema_vendas.ui.app import Aplicacao
+        from sistema_vendas.ui.contexto import Contexto
+
         Aplicacao(Contexto(con, configuracao)).mainloop()
     finally:
         con.close()
-    return 0
 
 
 if __name__ == "__main__":

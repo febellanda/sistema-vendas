@@ -161,3 +161,7 @@ Opção descartada por ora: separar `produto` e `variante` em tabelas diferentes
 - **Fiado (F3):** conta no mês do recebimento.
 - **A definir no ADR 0004:** como repartir o custo das peças quando o fiado é pago em parcelas.
 - **Ainda sem resposta:** se o vendedor já lançou dados reais.
+
+## Ajuste no item 1.2
+
+`PRAGMA busy_timeout = 5000` não foi adicionado: o `sqlite3.connect` do Python já espera 5 segundos por padrão. Para o uso simultâneo, o que resolve é a trava de instância única.

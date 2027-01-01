@@ -51,6 +51,7 @@ Em `~/SistemaVendas` (no Windows: `C:\Users\<nome>\SistemaVendas`), ou na pasta 
 SistemaVendas/
 ├── vendas.db         o banco de dados (todas as informações)
 ├── backups/         cópia automática a cada abertura (guarda as 30 mais recentes)
+├── logs/            detalhe dos erros (envie o sistema.log ao pedir ajuda)
 └── relatorios/      os PDFs gerados
 ```
 
