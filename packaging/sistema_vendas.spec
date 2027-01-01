@@ -8,7 +8,7 @@
 
 from PyInstaller.utils.hooks import collect_data_files
 
-datas = collect_data_files("sistema_vendas")  # inclui schema.sql, lido em tempo de execução
+datas = collect_data_files("sistema_vendas")  # inclui as migrações .sql, lidas em tempo de execução
 
 a = Analysis(
     ["launcher.py"],

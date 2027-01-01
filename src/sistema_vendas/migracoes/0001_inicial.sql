@@ -1,4 +1,5 @@
--- Esquema do banco do Sistema Vendas.
+-- Migração 0001: esquema inicial do Sistema Vendas (o banco da versão 0.1.0).
+-- Não edite este arquivo: mudanças no banco entram em um novo script (0002_...sql).
 -- Valores monetários são INTEGER em centavos (RNF06): nunca ponto flutuante.
 -- Datas são TEXT no formato ISO 'AAAA-MM-DD', que ordena e compara corretamente.
 
@@ -99,3 +100,6 @@ SELECT
               FROM pagamentos p WHERE p.venda_id = v.id), 0) AS pago_centavos
 FROM vendas v
 JOIN clientes c ON c.id = v.cliente_id;
+
+INSERT OR IGNORE INTO categorias_gasto (nome) VALUES
+    ('Mercadoria'), ('Embalagem'), ('Material de escritório'), ('Combustível'), ('Outros');

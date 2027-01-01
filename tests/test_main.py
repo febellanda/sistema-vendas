@@ -6,7 +6,7 @@ def test_autoverificacao_passa():
     """A mesma checagem que valida o .exe: banco, regras, PDF, backup e Tkinter."""
     ok, linhas = verificar()
     assert ok, "\n".join(linhas)
-    assert any("schema.sql" in linha for linha in linhas)
+    assert any("migrações" in linha for linha in linhas)
 
 
 def test_verificar_escreve_relatorio(tmp_path):

@@ -22,7 +22,7 @@ sistema-vendas = "sistema_vendas.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-sistema_vendas = ["schema.sql"]
+sistema_vendas = ["migracoes/*.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -8,7 +8,7 @@
  ├──────────────────────────────────────────────┤
  │ services/   regras de negócio (RN01–RN12)    │   relatorios/  PDFs (reportlab)
  ├──────────────────────────────────────────────┤
- │ banco.py    SQLite, transações, backup       │
+ │ banco.py    SQLite, migrações, backup        │
  └──────────────────────────────────────────────┘
 ```
 
@@ -32,7 +32,15 @@
 
 `clientes` 1—N `vendas` 1—N `itens_venda` N—1 `produtos` 1—N `movimentos_estoque`;
 `vendas` 1—N `pagamentos`; `categorias_gasto` 1—N `gastos`.
-O esquema completo, com restrições, está em [`src/sistema_vendas/schema.sql`](../src/sistema_vendas/schema.sql).
+O esquema completo, com restrições, está nos scripts de [`src/sistema_vendas/migracoes/`](../src/sistema_vendas/migracoes/).
+
+## Como mudar o banco
+
+1. Crie o próximo script em `migracoes/` (ex.: `0002_custo_no_item.sql`). Nunca edite um script já publicado.
+2. O programa aplica ao abrir os scripts com número maior que o `PRAGMA user_version` do banco, todos em uma única transação, e antes grava `backups/antes-da-migracao-v*.db`.
+3. Escreva um teste em `tests/test_migracoes.py` com dados dentro do banco.
+
+Atenção: recriar uma tabela referenciada por chave estrangeira exige desligar `foreign_keys` fora da transação, o que o executor atual não faz.
 
 ## Fluxo de uma venda
 

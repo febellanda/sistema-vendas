@@ -8,6 +8,7 @@ Opções para quem desenvolve (o vendedor não precisa delas):
 
 from __future__ import annotations
 
+import sqlite3
 import sys
 import tempfile
 from datetime import date
@@ -15,13 +16,14 @@ from pathlib import Path
 
 from sistema_vendas import __version__, config
 from sistema_vendas.banco import conectar, fazer_backup
+from sistema_vendas.erros import ErroSistema
 
 
 def verificar() -> tuple[bool, list[str]]:
     """Confere se tudo o que o programa precisa está presente e funcionando.
 
     Serve principalmente para validar o executável (.exe): arquivos embutidos
-    (schema.sql), banco, regras, PDF e Tkinter.
+    (migrações), banco, regras, PDF e Tkinter.
     """
     linhas: list[str] = []
 
@@ -80,7 +82,7 @@ def verificar() -> tuple[bool, list[str]]:
             raiz.destroy()
             return f"Tk {tkinter.TkVersion}"
 
-        resultados.append(passo("banco e schema.sql embutido", banco))
+        resultados.append(passo("banco e migrações embutidas", banco))
         if resultados[-1]:
             resultados.append(passo("regras de negócio e relatório mensal", regras))
             resultados.append(passo("geração de PDF", pdf))
@@ -114,7 +116,11 @@ def main(argumentos: list[str] | None = None) -> int:
 
     configuracao = config.carregar()
     configuracao.criar_pastas()
-    con = conectar(configuracao.arquivo_banco)
+    try:
+        con = conectar(configuracao.arquivo_banco)
+    except (ErroSistema, sqlite3.Error, OSError) as erro:
+        messagebox.showerror("Sistema Vendas", f"Não foi possível abrir os dados:\n{erro}")
+        return 1
     try:
         fazer_backup(con, configuracao.pasta_backups)  # RNF05: cópia a cada abertura
     except OSError as erro:
